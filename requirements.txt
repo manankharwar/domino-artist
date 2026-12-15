@@ -1,0 +1,9 @@
+mujoco>=3.2
+numpy
+matplotlib
+pillow
+Hershey-Fonts
+trimesh
+manifold3d
+# optional, for the twin
+# cyberwave
