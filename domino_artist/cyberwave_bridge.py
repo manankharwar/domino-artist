@@ -28,6 +28,14 @@ JOINT_SIGN = {j: 1.0 for j in JOINTS + ["gripper"]}
 JOINT_OFFSET = {j: 0.0 for j in JOINTS + ["gripper"]}
 
 
+# reference poses (radians) used to line up the twin with the MuJoCo model
+MATCH_POSES = {
+    "A": ([0.0, 0.0, 0.0, 0.0, 0.0], 0.0),              # all zero
+    "B": ([0.0, 0.0, 1.5708, 0.0, 0.0], 0.0),           # elbow +90 only
+    "C": ([0.8, -0.3, 0.6, 1.3, 0.0], 0.5),             # a working pose: reaching down to the arm's right
+}
+
+
 def to_twin(name, value):
     return JOINT_SIGN[name] * value + JOINT_OFFSET[name]
 
@@ -63,6 +71,7 @@ def main():
     ap.add_argument("--seconds", type=float, default=None, help="only replay the first N seconds (quick test)")
     ap.add_argument("--zero", action="store_true", help="just put every joint at 0 and exit (to compare poses)")
     ap.add_argument("--pose-test", action="store_true", help="move one joint at a time and say what you should see")
+    ap.add_argument("--match", choices=["A", "B", "C"], help="send reference pose A/B/C; compare with media/match_A.png etc.")
     ap.add_argument("--twin-id", default=None, help="UUID or slug of the SO-101 twin already in your environment")
     ap.add_argument("--env-id", default=None, help="environment UUID (else CYBERWAVE_ENVIRONMENT_ID)")
     a = ap.parse_args()
@@ -85,6 +94,13 @@ def main():
         robot = cw.twin("the-robot-studio/so101")
     cw.affect(a.mode)
     print("twin joints:", robot.joints.list())
+    if a.match:
+        q, g = MATCH_POSES[a.match]
+        for name, v in zip(JOINTS, q):
+            send(robot, name, v)
+        send(robot, "gripper", g)
+        print(f"pose {a.match} sent: compare with media/match_{a.match}.png")
+        return
     if a.pose_test:
         import time as _t
         checks = [
