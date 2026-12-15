@@ -26,6 +26,9 @@ TWIN_NAME = {"shoulder_pan": "_1", "shoulder_lift": "_2", "elbow_flex": "_3",
              "wrist_flex": "_4", "wrist_roll": "_5", "gripper": "_6"}
 JOINT_SIGN = {j: 1.0 for j in JOINTS + ["gripper"]}
 JOINT_OFFSET = {j: 0.0 for j in JOINTS + ["gripper"]}
+# Cyberwave's twin is straight up at elbow 0; the Menagerie model is an "L" (forearm forward).
+# Checked Dec 15 with --match A/B: twin elbow 90 deg == Menagerie elbow 0.
+JOINT_OFFSET["elbow_flex"] = 1.5708
 
 
 # reference poses (radians) used to line up the twin with the MuJoCo model
