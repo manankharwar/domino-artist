@@ -61,7 +61,7 @@ python -m domino_artist.cyberwave_bridge heart --mode playground   # needs CYBER
 |---|---|
 | SO-101 Pro (leader + follower) | the follower builds; the leader is for teleop recovery |
 | `hardware/tiles_20.stl` ×2 | 40 tiles, 30 × 15 × 5 mm. Sized for the SO-101's reach: standard 48 mm dominoes would make shapes too small to read. 4 perimeters, 50% infill, so every tile weighs the same. |
-| `hardware/tile_rack.stl` | 28 tiles standing like books, 2 rows × 14, so the arm always picks from a known spot |
+| `hardware/tile_rack.stl` | 28 tiles standing like books, 2 rows × 14, so the arm always picks from a known spot. Lead-in chamfers, count ticks every 5 slots, arrow toward the robot, 2 mounting holes. Print settings: `hardware/PRINT.md` |
 | Overhead camera + LED ring | placement check after each tile (next step) |
 
 ## Honest notes on the simulation
