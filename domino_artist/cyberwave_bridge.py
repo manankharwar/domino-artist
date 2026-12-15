@@ -2,7 +2,7 @@
 
     pip install cyberwave
     export CYBERWAVE_API_KEY=...            # Profile -> Access in the Cyberwave dashboard
-    python -m domino_artist.cyberwave_bridge heart --mode playground
+    python -m domino_artist.cyberwave_bridge heart --mode playground --twin-id <SO-101 twin id>
 
 Modes (Cyberwave's `cw.affect`):
   playground  free kinematic browser sim, good for checking the motion on the twin
@@ -51,6 +51,8 @@ def main():
     ap.add_argument("shape", default="heart", nargs="?")
     ap.add_argument("--mode", default="playground", choices=["playground", "simulation", "live"])
     ap.add_argument("--speed", type=float, default=1.0)
+    ap.add_argument("--twin-id", default=None, help="UUID or slug of the SO-101 twin already in your environment")
+    ap.add_argument("--env-id", default=None, help="environment UUID (else CYBERWAVE_ENVIRONMENT_ID)")
     a = ap.parse_args()
 
     from cyberwave import Cyberwave
@@ -63,8 +65,14 @@ def main():
     b.build()
 
     cw = Cyberwave()
+    if a.twin_id:
+        robot = cw.twin(twin_id=a.twin_id)          # use the arm that's already in the scene
+    elif a.env_id:
+        robot = cw.twin("the-robot-studio/so101", environment_id=a.env_id)
+    else:
+        robot = cw.twin("the-robot-studio/so101")
     cw.affect(a.mode)
-    robot = cw.twin("the-robot-studio/so101")
+    print("twin joints:", robot.joints.list())
     print(f"replaying {len(b.trajectory)} waypoints on the twin ({a.mode})")
     replay(b.trajectory, robot, speed=a.speed)
 
