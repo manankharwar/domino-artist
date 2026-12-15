@@ -62,6 +62,7 @@ def main():
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--seconds", type=float, default=None, help="only replay the first N seconds (quick test)")
     ap.add_argument("--zero", action="store_true", help="just put every joint at 0 and exit (to compare poses)")
+    ap.add_argument("--pose-test", action="store_true", help="move one joint at a time and say what you should see")
     ap.add_argument("--twin-id", default=None, help="UUID or slug of the SO-101 twin already in your environment")
     ap.add_argument("--env-id", default=None, help="environment UUID (else CYBERWAVE_ENVIRONMENT_ID)")
     a = ap.parse_args()
@@ -84,6 +85,26 @@ def main():
         robot = cw.twin("the-robot-studio/so101")
     cw.affect(a.mode)
     print("twin joints:", robot.joints.list())
+    if a.pose_test:
+        import time as _t
+        checks = [
+            (None, 0.0, "ZERO: upper arm straight up, forearm straight forward, gripper pointing forward"),
+            ("shoulder_pan", 0.5, "_1 +29 deg: the whole arm swings to the ROBOT'S RIGHT"),
+            ("shoulder_lift", 0.5, "_2 +29 deg: the upper arm tips FORWARD, gripper goes DOWN"),
+            ("elbow_flex", 0.5, "_3 +29 deg: the forearm bends DOWN"),
+            ("wrist_flex", 0.5, "_4 +29 deg: the gripper tilts DOWN"),
+            ("wrist_roll", 0.8, "_5 +46 deg: the gripper ROTATES about its own axis"),
+            ("gripper", 0.8, "_6 +46 deg: the gripper OPENS"),
+        ]
+        for name, val, say in checks:
+            for j in JOINTS + ["gripper"]:
+                send(robot, j, val if j == name else 0.0)
+            print(say)
+            _t.sleep(4)
+        for j in JOINTS + ["gripper"]:
+            send(robot, j, 0.0)
+        print("done: tell Claude which lines did NOT match")
+        return
     if a.zero:
         for name in JOINTS + ["gripper"]:
             send(robot, name, 0.0)
