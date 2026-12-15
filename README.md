@@ -69,7 +69,7 @@ python -m domino_artist.cyberwave_bridge heart --mode playground   # needs CYBER
 - The arm is moved kinematically along its IK path, and the tile in the gripper rides with it. Once released, every tile is a normal rigid body, and the topple is real rigid-body physics (MuJoCo, PLA density, friction 0.35).
 - In the sim the arm doesn't collide with tiles, and tiles appear on a single feeder block. The real build uses the printed rack.
 - The tap is a short torque on tile 1, timed with the arm's tap motion.
-- The Cyberwave bridge drives a real Cyberwave SO-101 twin: tested Dec 15 in Playground mode (joints `_1`..`_6`). Joint signs and zeros haven't been checked pose by pose yet.
+- The Cyberwave bridge drives a real Cyberwave SO-101 twin: tested Dec 15 in Playground mode (joints `_1`..`_6`). Joint directions checked one by one with `--pose-test`: all match the MuJoCo model.
 
 ## Roadmap to Dec 31
 
