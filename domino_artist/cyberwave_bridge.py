@@ -93,7 +93,10 @@ def main():
         robot = cw.twin("the-robot-studio/so101", environment_id=a.env_id)
     else:
         robot = cw.twin("the-robot-studio/so101")
-    cw.affect(a.mode)
+    if a.env_id:
+        cw.affect(a.mode, environment_id=a.env_id)    # "simulation" needs the environment to start MuJoCo
+    else:
+        cw.affect(a.mode)
     print("twin joints:", robot.joints.list())
     if a.match:
         q, g = MATCH_POSES[a.match]
